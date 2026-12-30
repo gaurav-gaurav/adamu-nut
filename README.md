@@ -11,27 +11,27 @@ All RL runs use 100k environment steps, 3 seeds (`2`, `3`, `4`), validation chec
 | Policy interface | Action dim | Obs dim | Demos | BC test | RL test (mean ± std) | Config |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | Fixed pinch (`ee_delta`, current) | 5 | 23 | 100 | 24.3% | **90.3 ± 0.9%** | `fixed_delta002` |
-| Fingers + tracking (`ee_delta_fingers`, tracking) | 16 | 27 | 300 | 35.0% | **73.3 ± 5.8%** | `fingers_tracking_delta002` |
-| Fingers + history (`ee_delta_fingers`, 2-frame) | 16 | 46 | 300 | 36.7% | **28.2 ± 2.8%** | `fingers_two_states_delta002` |
+| Fingers + tracking (`ee_delta_fingers`, tracking) | 16 | 27 | 300 | 21.3% | **73.3 ± 5.8%** | `fingers_tracking_delta002` |
+| Fingers + history (`ee_delta_fingers`, 2-frame) | 16 | 46 | 300 | 5.0% | **28.2 ± 2.8%** | `fingers_two_states_delta002` |
 
 ### Ablations & Baselines (300 Held-Out Test Resets, Seeds 2–4)
 
 | Experiment | Config | Held-out test (mean ± std) |
 | --- | --- | :---: |
-| Fixed pinch, `delta = 0.01`, `step_cost = 0.005` | `fixed_delta001` | 81.0 ± 1.6% |
-| Fixed pinch, `delta = 0.02`, `step_cost = 0` | `fixed_sparse` | 89.9 ± 2.2% |
-| Fixed pinch, `delta = 0.01`, `step_cost = 0` | `fixed_delta001_no_step_cost` | 82.7 ± 1.4% |
-| Fixed pinch, 50 demos (`fixed50.pt`, BC 25.0%) | `fixed_demo50` | 85.9 ± 0.6% |
-| Fixed pinch, 25 demos (`fixed25.pt`, BC 18.0%) | `fixed_demo25` | 86.1 ± 1.1% |
-| Fixed pinch, UTD 4 (`delta = 0.02`) | `fixed_delta002_utd4` | 87.3 ± 2.5% |
-| Fingers + tracking, `delta = 0.01`, `step_cost = 0.005` | `fingers_tracking_delta001` | 65.0 ± 12.1% |
-| Fingers + tracking, `delta = 0.02`, `step_cost = 0` | `fingers_tracking_delta002_no_step_cost` | 65.7 ± 4.1% |
-| Fingers + tracking, `delta = 0.01`, `step_cost = 0` | `fingers_tracking_delta001_no_step_cost` | 60.2 ± 8.0% |
-| Fingers + tracking, UTD 4 (`delta = 0.02`) | `fingers_tracking_delta002_utd4` | 61.0 ± 5.2% |
-| Fingers + history, `delta = 0.01`, `step_cost = 0.005` | `fingers_two_states_delta001` | 27.7 ± 8.5% |
-| Fingers + history, `delta = 0.02`, `step_cost = 0` | `fingers_two_states_delta002_no_step_cost` | 37.8 ± 6.2% |
+| Fixed pinch, `delta = 0.01`, `step_cost = 0.005` | `fixed_delta001` | 77.1 ± 1.3% |
+| Fixed pinch, `delta = 0.02`, `step_cost = 0` | `fixed_sparse` | 87.2 ± 4.6% |
+| Fixed pinch, `delta = 0.01`, `step_cost = 0` | `fixed_delta001_no_step_cost` | 74.9 ± 1.2% |
+| Fixed pinch, 50 demos (`fixed50.pt`, BC 16.7%) | `fixed_demo50` | 66.9 ± 2.1% |
+| Fixed pinch, 25 demos (`fixed25.pt`, BC 7.7%) | `fixed_demo25` | 34.6 ± 9.0% |
+| Fixed pinch, UTD 4 (`delta = 0.02`) | `fixed_delta002_utd4` | 91.0 ± 2.2% |
+| Fingers + tracking, `delta = 0.01`, `step_cost = 0.005` | `fingers_tracking_delta001` | 63.8 ± 2.4% |
+| Fingers + tracking, `delta = 0.02`, `step_cost = 0` | `fingers_tracking_delta002_no_step_cost` | 70.1 ± 5.2% |
+| Fingers + tracking, `delta = 0.01`, `step_cost = 0` | `fingers_tracking_delta001_no_step_cost` | 63.3 ± 4.2% |
+| Fingers + tracking, UTD 4 (`delta = 0.02`) | `fingers_tracking_delta002_utd4` | 73.2 ± 6.3% |
+| Fingers + history, `delta = 0.01`, `step_cost = 0.005` | `fingers_two_states_delta001` | 39.0 ± 12.5% |
+| Fingers + history, `delta = 0.02`, `step_cost = 0` | `fingers_two_states_delta002_no_step_cost` | 31.3 ± 4.4% |
 | Fingers + history, `delta = 0.01`, `step_cost = 0` | `fingers_two_states_delta001_no_step_cost` | 44.1 ± 18.1% |
-| Fingers + history, UTD 4 (`delta = 0.02`) | `fingers_two_states_delta002_utd4` | 24.3 ± 4.0% |
+| Fingers + history, UTD 4 (`delta = 0.02`) | `fingers_two_states_delta002_utd4` | 34.2 ± 25.4% |
 | BC-init Balanced SAC (UTD 8, 50/50 demos, auto-entropy) | `balanced_sac_utd8` | 37.2 ± 22.3% |
 | BC-init RLPD-ratio SAC (UTD 20, 50/50 demos, auto-entropy) | `rlpd_bc_utd20` | 24.3 ± 0.0% |
 | Matched RLPD from scratch (UTD 20, random init, 50/50 demos) | `rlpd_scratch_utd20` | 0.0 ± 0.0% |
@@ -173,7 +173,8 @@ Pass `--device cuda` (or omit `--device` to use `auto`) on a GPU machine for fas
 ├── checkpoints/
 │   ├── bc/                       # 5 BC checkpoints
 │   └── rl/                       # Best checkpoints (seeds 2–4) for anchored RL & SAC/RLPD baselines
+├── docs/                         # Technical report (adamu_technical_report.pdf)
 └── videos/                       # Dual-view MP4 rollouts for each policy interface (BC and RL)
 ```
 
-See `NOTICE.md` and `assets/PNDbotics-LICENSE` for asset attribution.
+See `NOTICE.md` and `assets/PNDbotics-LICENSE` for asset attribution. The code is released under the MIT license in `LICENSE`.
