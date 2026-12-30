@@ -5,4 +5,5 @@ __pycache__/
 .pytest_cache/
 runs/
 MUJOCO_LOG.TXT
-docs/
+docs/*
+!docs/adamu_technical_report.pdf
