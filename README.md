@@ -172,7 +172,7 @@ Pass `--device cuda` (or omit `--device` to use `auto`) on a GPU machine for fas
 ├── data/                         # BC demonstration datasets (fixed100.npz, fingers300.npz, tasks.json)
 ├── checkpoints/
 │   ├── bc/                       # 5 BC checkpoints
-│   └── rl/                       # Best checkpoints (seeds 2–4) for anchored RL & SAC/RLPD baselines
+│   └── rl/                       # 57 best checkpoints (19 configs × seeds 2–4; rlpd_scratch_utd20 is 0% and trainable via CLI)
 ├── docs/                         # Technical report (PDF) and interactive HTML codebase guide
 └── videos/                       # Dual-view MP4 rollouts for each policy interface (BC and RL)
 ```
