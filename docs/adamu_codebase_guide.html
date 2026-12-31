@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADAM-U Nut Pick-and-Place · Interactive Codebase Guide</title>
+<style>
+  :root {
+    --bg: #0b111e;
+    --surface: #111a2c;
+    --surface-2: #17233a;
+    --border: #233350;
+    --border-bright: #334a73;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --teal: #14b8a6;
+    --teal-dim: rgba(20, 184, 166, 0.14);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.14);
+    --violet: #a78bfa;
+    --violet-dim: rgba(167, 139, 250, 0.14);
+    --rose: #fb7185;
+    --rose-dim: rgba(251, 113, 133, 0.14);
+    --sky: #38bdf8;
+    --sky-dim: rgba(56, 189, 248, 0.14);
+    --mono: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+
+  /* Top nav */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 17, 30, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
+    padding: 6px 11px; border-radius: 8px; transition: 0.15s;
+  }
+  .nav-links a:hover { color: var(--ink); background: var(--surface-2); }
+
+  /* Hero */
+  .hero {
+    margin-top: 22px;
+    background: linear-gradient(135deg, #111b30 0%, #0f172a 60%, #0d2229 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 34px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(180deg, var(--teal), var(--sky));
+  }
+  .eyebrow {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal); background: var(--teal-dim);
+    border: 1px solid rgba(20, 184, 166, 0.35); padding: 4px 10px; border-radius: 999px;
+  }
+  h1 { margin: 14px 0 10px; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; letter-spacing: -0.02em; }
+  .hero-sub { color: var(--muted); max-width: 780px; font-size: 15.5px; margin: 0 0 22px; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .stat {
+    background: rgba(11, 17, 30, 0.65); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 16px;
+  }
+  .stat-val { font-size: 20px; font-weight: 700; color: var(--ink); font-family: var(--mono); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Section headers */
+  section { margin-top: 46px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sec-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; }
+  h2 { margin: 4px 0 0; font-size: 22px; letter-spacing: -0.015em; }
+  .sec-desc { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+
+  /* Reading order pills */
+  .passes { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+  .pass {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 15px 16px; cursor: pointer; transition: 0.16s;
+  }
+  .pass:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .pass-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pass-idx {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--bg);
+    background: var(--teal); padding: 2px 8px; border-radius: 999px;
+  }
+  .pass-time { font-size: 11.5px; color: var(--dim); font-family: var(--mono); }
+  .pass h3 { margin: 0 0 6px; font-size: 14.5px; }
+  .pass .files { font-family: var(--mono); font-size: 11.5px; color: var(--sky); margin-bottom: 6px; }
+  .pass p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  /* Interactive Architecture Map */
+  .flow-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .flow-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: 0.15s; font-family: var(--sans);
+  }
+  .flow-btn:hover { border-color: var(--border-bright); color: var(--ink); }
+  .flow-btn.active { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+  .arch-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .arch-grid { grid-template-columns: 1fr; } }
+
+  .arch-canvas {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; position: relative;
+  }
+  .flow-banner {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--ink);
+  }
+  .flow-banner code { color: var(--teal); font-family: var(--mono); font-size: 12px; }
+
+  .layer { margin-bottom: 12px; }
+  .layer:last-child { margin-bottom: 0; }
+  .layer-lbl {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: 7px;
+  }
+  .nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; }
+  .node {
+    background: #0d1526; border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; cursor: pointer; transition: 0.18s; position: relative;
+  }
+  .node:hover { border-color: var(--sky); }
+  .node.dimmed { opacity: 0.30; }
+  .node.lit { border-color: var(--teal); background: #0f242c; box-shadow: 0 0 0 1px rgba(20,184,166,0.25); }
+  .node.selected { border-color: var(--amber); background: #231d14; box-shadow: 0 0 0 2px rgba(245,158,11,0.35); opacity: 1; }
+  .node-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+  .node-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .node-lines { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 4px; }
+  .step-badge {
+    position: absolute; top: -7px; right: -6px; min-width: 20px; height: 20px;
+    border-radius: 999px; background: var(--teal); color: var(--bg);
+    font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; padding: 0 5px;
+  }
+
+  .inspector {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; position: sticky; top: 68px;
+  }
+  .insp-file { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--amber); }
+  .insp-meta { font-size: 12px; color: var(--dim); margin: 2px 0 10px; font-family: var(--mono); }
+  .insp-summary { font-size: 13.5px; color: var(--ink); margin: 0 0 14px; }
+  .insp-fn {
+    border-top: 1px solid var(--border); padding: 9px 0; font-size: 12.5px;
+  }
+  .insp-fn:first-of-type { border-top: 1px solid var(--border); }
+  .insp-sig { font-family: var(--mono); font-size: 12px; color: var(--teal); font-weight: 600; }
+  .insp-line { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-left: 6px; }
+  .insp-desc { color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  /* Trace ONE step */
+  .trace-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+  }
+  .trace-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 14px 15px; border-top: 3px solid var(--teal);
+  }
+  .trace-card.c-amber { border-top-color: var(--amber); }
+  .trace-card.c-violet { border-top-color: var(--violet); }
+  .trace-card.c-sky { border-top-color: var(--sky); }
+  .trace-card.c-rose { border-top-color: var(--rose); }
+  .trace-step { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--dim); text-transform: uppercase; }
+  .trace-title { font-size: 14px; font-weight: 700; margin: 4px 0 6px; }
+  .shape-pill {
+    display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
+    background: var(--surface-2); color: var(--teal); border: 1px solid var(--border-bright);
+    padding: 2px 7px; border-radius: 6px; margin-bottom: 7px;
+  }
+  .trace-card p { margin: 0; font-size: 12.2px; color: var(--muted); line-height: 1.45; }
+
+  /* Gotchas / Why it's built this way */
+  .gotchas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .gotcha {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .gotcha-tag {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+  }
+  .t-teal { background: var(--teal-dim); color: var(--teal); }
+  .t-amber { background: var(--amber-dim); color: var(--amber); }
+  .t-violet { background: var(--violet-dim); color: var(--violet); }
+  .t-rose { background: var(--rose-dim); color: var(--rose); }
+  .t-sky { background: var(--sky-dim); color: var(--sky); }
+  .gotcha h3 { margin: 0 0 6px; font-size: 15px; }
+  .gotcha p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .gotcha code { color: var(--ink); font-family: var(--mono); font-size: 11.8px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+  /* Data contracts */
+  .contracts { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .contract {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px;
+  }
+  .contract h3 { margin: 0 0 8px; font-size: 14px; color: var(--teal); font-family: var(--mono); }
+  .contract ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12.8px; }
+  .contract li { margin-bottom: 6px; }
+  .contract strong { color: var(--ink); }
+  .contract code { font-family: var(--mono); font-size: 11.5px; color: var(--sky); }
+
+  /* Where to edit recipes */
+  .recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  .recipe {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 15px 18px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .recipe-q { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .recipe-where { font-family: var(--mono); font-size: 12px; color: var(--amber); }
+  .recipe-how { font-size: 12.6px; color: var(--muted); }
+
+  /* Searchable Reference */
+  .ref-controls {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+  }
+  .search-box {
+    flex: 1 1 280px; background: var(--surface); border: 1px solid var(--border-bright);
+    color: var(--ink); border-radius: 10px; padding: 10px 14px; font-size: 13.5px;
+    font-family: var(--sans); outline: none;
+  }
+  .search-box:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim); }
+  .cat-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .cat-btn.active { background: var(--sky-dim); border-color: var(--sky); color: var(--sky); }
+  .ref-count { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-bottom: 10px; }
+
+  .mod-list { display: flex; flex-direction: column; gap: 10px; }
+  .mod-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px; overflow: hidden;
+  }
+  .mod-head {
+    padding: 13px 18px; display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; cursor: pointer; background: rgba(23, 35, 58, 0.45);
+  }
+  .mod-head:hover { background: var(--surface-2); }
+  .mod-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mod-path { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .mod-role { font-size: 12.5px; color: var(--muted); }
+  .mod-meta { font-family: var(--mono); font-size: 11.5px; color: var(--dim); white-space: nowrap; }
+  .mod-body { padding: 4px 18px 14px; border-top: 1px solid var(--border); }
+  .fn-row {
+    display: grid; grid-template-columns: 280px 1fr; gap: 14px;
+    padding: 9px 0; border-bottom: 1px solid rgba(35, 51, 80, 0.6); font-size: 12.8px;
+  }
+  .fn-row:last-child { border-bottom: none; }
+  @media (max-width: 780px) { .fn-row { grid-template-columns: 1fr; gap: 4px; } }
+  .fn-sig { font-family: var(--mono); font-size: 12px; color: var(--teal); font-weight: 600; word-break: break-word; }
+  .fn-loc { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+  .fn-desc { color: var(--muted); }
+  .fn-desc code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
+  mark { background: rgba(245, 158, 11, 0.32); color: var(--ink); padding: 0 2px; border-radius: 3px; }
+  footer { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 18px; color: var(--dim); font-size: 12.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span> ADAM-U Nut Pick-and-Place · Codebase Guide</div>
+    <div class="nav-links">
+      <a href="#reading-order">30-Min Tour</a>
+      <a href="#architecture">Interactive Map</a>
+      <a href="#trace">Trace 1 Step</a>
+      <a href="#why">Design Decisions</a>
+      <a href="#contracts">Contracts</a>
+      <a href="#recipes">Where to Edit</a>
+      <a href="#reference">Function Search</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="eyebrow">Standalone Reproduction Codebase · Interactive Walkthrough</span>
+    <h1>ADAM-U Nut Pick-and-Place Codebase Guide</h1>
+    <p class="hero-sub">
+      A visual, clickable map of the 15-file Python repository (<code>adamu-nut-reproduction-clean</code>):
+      trace any CLI workflow, follow a single 40 ms control tick into a clipped 10-critic RL update,
+      understand the non-obvious engineering tricks, and search every class and function.
+    </p>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">15 files</div><div class="stat-lbl">~2,700 lines · pure PyTorch + MuJoCo</div></div>
+      <div class="stat"><div class="stat-val">100% portable</div><div class="stat-lbl">Zero hardcoded paths · relative imports</div></div>
+      <div class="stat"><div class="stat-val">25 Hz → 1 kHz</div><div class="stat-lbl">4-iter DLS IK + gravity-comp PD servos</div></div>
+      <div class="stat"><div class="stat-val">2 RL methods</div><div class="stat-lbl">BC-Anchored RL + Balanced SAC / RLPD</div></div>
+    </div>
+  </header>
+
+  <!-- 1. 30-MINUTE READING ORDER -->
+  <section id="reading-order">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">01 · Start Here</div>
+        <h2>30-Minute Reading Order (6 Focused Passes)</h2>
+        <p class="sec-desc">Read top-down from CLI to physics, or click any pass to filter the function reference below.</p>
+      </div>
+    </div>
+    <div class="passes">
+      <div class="pass" onclick="jumpToCategory('entry')">
+        <div class="pass-top"><span class="pass-idx">PASS 1</span><span class="pass-time">4 min</span></div>
+        <h3>Entry &amp; Config</h3>
+        <div class="files">reproduce.py → config.py</div>
+        <p>See all 7 CLI subcommands and every validated hyperparameter in <code>TrainConfig</code>.</p>
+      </div>
+      <div class="pass" onclick="jumpToCategory('sim')">
+        <div class="pass-top"><span class="pass-idx">PASS 2</span><span class="pass-time">7 min</span></div>
+        <h3>Physics &amp; Task</h3>
+        <div class="files">scene.py → nut_env.py → expert.py</div>
+        <p>Programmatic <code>MjSpec</code> build, 4-iter IK, 23D/27D obs, contact checks, and 8-phase expert.</p>
+      </div>
+      <div class="pass" onclick="jumpToCategory('bc')">
+        <div class="pass-top"><span class="pass-idx">PASS 3</span><span class="pass-time">5 min</span></div>
+        <h3>Demos &amp; BC</h3>
+        <div class="files">demonstrations.py → models.py → imitation.py</div>
+        <p>How rollouts become <code>.npz</code>, frozen z-score normalization, and 50/50 arm-hand MSE BC.</p>
+      </div>
+      <div class="pass" onclick="jumpToCategory('rl')">
+        <div class="pass-top"><span class="pass-idx">PASS 4</span><span class="pass-time">8 min</span></div>
+        <h3>RL Core (Main Focus)</h3>
+        <div class="files">replay.py → agent.py → sac.py → training.py</div>
+        <p>Timeout-safe replay, clipped 10-critic REDQ, adaptive dual β anchor, and SAC/RLPD baseline.</p>
+      </div>
+      <div class="pass" onclick="jumpToCategory('eval')">
+        <div class="pass-top"><span class="pass-idx">PASS 5</span><span class="pass-time">4 min</span></div>
+        <h3>Eval &amp; Video</h3>
+        <div class="files">evaluation.py → video.py</div>
+        <p>Deterministic <code>ActorRunner</code>, noise/latency/friction/mass stress tests, and H.264 HUD videos.</p>
+      </div>
+      <div class="pass" onclick="jumpToCategory('infra')">
+        <div class="pass-top"><span class="pass-idx">PASS 6</span><span class="pass-time">2 min</span></div>
+        <h3>Runtime Infra</h3>
+        <div class="files">runtime.py</div>
+        <p>Atomic <code>.tmp</code> saves, SHA-256 provenance digests, RNG capture/restore, and schema-checked CSV logs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE ARCHITECTURE MAP -->
+  <section id="architecture">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">02 · Interactive Architecture</div>
+        <h2>Click a Workflow or Any Module to Inspect It</h2>
+        <p class="sec-desc">Select a CLI workflow to light up its numbered execution path, then click any module box to inspect its classes &amp; functions.</p>
+      </div>
+    </div>
+
+    <div class="flow-tabs" id="flowTabs"></div>
+
+    <div class="arch-grid">
+      <div class="arch-canvas">
+        <div class="flow-banner" id="flowBanner"></div>
+
+        <div class="layer">
+          <div class="layer-lbl">Layer 1 · CLI Entry &amp; Validation</div>
+          <div class="nodes" id="layer-entry"></div>
+        </div>
+        <div class="layer">
+          <div class="layer-lbl">Layer 2 · Workflow Orchestrators</div>
+          <div class="nodes" id="layer-orch"></div>
+        </div>
+        <div class="layer">
+          <div class="layer-lbl">Layer 3 · RL Algorithms, Networks &amp; Replay</div>
+          <div class="nodes" id="layer-rl"></div>
+        </div>
+        <div class="layer">
+          <div class="layer-lbl">Layer 4 · MuJoCo Simulation &amp; Expert</div>
+          <div class="nodes" id="layer-sim"></div>
+        </div>
+      </div>
+
+      <aside class="inspector" id="inspector"></aside>
+    </div>
+  </section>
+
+  <!-- 3. TRACE ONE STEP -->
+  <section id="trace">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">03 · Follow the Data</div>
+        <h2>Trace One 40 ms Control Tick Into One RL Update</h2>
+        <p class="sec-desc">Exact tensor shapes and physics stages from raw MuJoCo state to gradient step.</p>
+      </div>
+    </div>
+    <div class="trace-strip">
+      <div class="trace-card c-sky">
+        <div class="trace-step">Step 1 · Observe</div>
+        <div class="trace-title">nut_env._obs()</div>
+        <span class="shape-pill">23D / 27D / 46D</span>
+        <p>Reads pinch XYZ, sin/cos yaw, 12 finger angles, <code>nut-pinch</code>, <code>goal-nut</code> (+ optional 4D IK error or 2-frame stack).</p>
+      </div>
+      <div class="trace-card c-teal">
+        <div class="trace-step">Step 2 · Policy</div>
+        <div class="trace-title">TanhGaussianActor</div>
+        <span class="shape-pill">[-1, 1]^(5 or 16)</span>
+        <p>Applies frozen BC z-score clipped to <code>[-5, 5]</code>, runs 3×256 ReLU MLP, adds pre-tanh noise (0.05 arm, 0.01 fingers).</p>
+      </div>
+      <div class="trace-card c-amber">
+        <div class="trace-step">Step 3 · Control</div>
+        <div class="trace-title">resolve() + 1 kHz PD</div>
+        <span class="shape-pill">40 substeps @ 1 ms</span>
+        <p>Clips Δpos ≤ 12 mm &amp; Δyaw ≤ 0.08 rad on previous setpoint, solves 4-iter DLS IK, steps MuJoCo <code>implicitfast</code> PD.</p>
+      </div>
+      <div class="trace-card c-violet">
+        <div class="trace-step">Step 4 · Buffer</div>
+        <div class="trace-title">EpisodeBuffer</div>
+        <span class="shape-pill">done ≠ episode_end</span>
+        <p>Stores full contiguous episode. True drops/success set <code>done=1</code>; 250-step timeouts set <code>done=0, episode_end=1</code>.</p>
+      </div>
+      <div class="trace-card c-teal">
+        <div class="trace-step">Step 5 · Critics</div>
+        <div class="trace-title">10× REDQ (baddbmm)</div>
+        <span class="shape-pill">(10, B) → clip[-2, 1]</span>
+        <p>Takes min over 2 random target critics and hard-clamps Bellman target to <code>[V_min, 1.0]</code>; runs <code>utd=8</code> times/step.</p>
+      </div>
+      <div class="trace-card c-rose">
+        <div class="trace-step">Step 6 · Actor + β</div>
+        <div class="trace-title">AnchoredAgent</div>
+        <span class="shape-pill">w_arm=1, w_fing=4</span>
+        <p>After 10k warmup, maximizes <code>β·Q_mean - d_w(μ, μ_BC)²</code> on online states and updates <code>log β</code> to hold <code>RMS_w ≈ δ</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. NON-OBVIOUS DESIGN DECISIONS -->
+  <section id="why">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">04 · Why It Is Built This Way</div>
+        <h2>Six Engineering Decisions That Save Hours of Debugging</h2>
+        <p class="sec-desc">The subtle invariants hidden inside the code that explain why training is stable and reproducible.</p>
+      </div>
+    </div>
+    <div class="gotchas">
+      <div class="gotcha">
+        <span class="gotcha-tag t-sky">scene.py · Two-Pass MjSpec Compile</span>
+        <h3>Vendor XML is never edited on disk</h3>
+        <p><code>build_model()</code> loads the official ADAM-U MJCF into <code>MjSpec</code>, compiles once in memory solely to call <code>mj_geomDistance()</code> between thumb and index in the nominal pinch pose, mounts exact facing 9×9×1.6 mm grip pads, then compiles the final physics model.</p>
+      </div>
+      <div class="gotcha">
+        <span class="gotcha-tag t-violet">replay.py · termination_schema == 2</span>
+        <h3>Timeouts stop episodes without faking a failure</h3>
+        <p><code>EpisodeBuffer</code> tracks <code>done</code> (true termination: success/drop/off-table) separately from <code>episode_end</code> (includes 250-step truncation). Multi-step sampling never crosses <code>episode_end</code>, while timeouts keep <code>boot_discount = γ</code> so value estimates do not suffer horizon bias.</p>
+      </div>
+      <div class="gotcha">
+        <span class="gotcha-tag t-amber">expert.py · Dual Action Logging</span>
+        <h3>Demos store clean labels AND noisy actions</h3>
+        <p><code>rollout()</code> injects arm exploration noise far from targets to build DAgger-like recovery coverage, recording clean <code>action_ee_delta</code> for BC supervision while also saving <code>executed_action</code> so <code>sac.load_demo_replay()</code> feeds dynamically consistent transitions to SAC/RLPD.</p>
+      </div>
+      <div class="gotcha">
+        <span class="gotcha-tag t-teal">agent.py · Clipped REDQ + 4× Finger Weight</span>
+        <h3>Why BC-anchored RL never collapses at 10k steps</h3>
+        <p>Two guards work together: clamping every 1-step Bellman target inside theoretical return bounds <code>[V_min, 1.0]</code> makes Q-divergence mathematically impossible, and weighting the 12 finger dims 4× higher than arm dims keeps finger RMS near <code>0.0086</code> while the arm refines approach and release.</p>
+      </div>
+      <div class="gotcha">
+        <span class="gotcha-tag t-rose">models.py · Frozen Normalizer Inside Actor</span>
+        <h3>No silent train/eval normalization drift</h3>
+        <p><code>in_mean</code> and <code>in_std</code> are registered PyTorch buffers inside <code>TanhGaussianActor</code>, fit once on demonstrations and frozen forever through RL. Evaluation, video recording, and SAC-from-scratch all inherit identical scaling automatically.</p>
+      </div>
+      <div class="gotcha">
+        <span class="gotcha-tag t-teal">runtime.py · Atomic Checkpoints &amp; Fixed Seeds</span>
+        <h3>Exact resume &amp; zero corrupted checkpoints</h3>
+        <p><code>save_checkpoint()</code> writes to <code>*.tmp</code> then calls <code>os.replace()</code>. <code>last.pt</code> captures CPU/CUDA RNG state + replay buffer + optimizer state + config digest, while validation (<code>500000..500099</code>) and held-out test (<code>950000..950299</code>) seeds never overlap training.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CORE DATA CONTRACTS -->
+  <section id="contracts">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">05 · Reference Card</div>
+        <h2>Core Data Contracts</h2>
+      </div>
+    </div>
+    <div class="contracts">
+      <div class="contract">
+        <h3>Observations (deployable state only)</h3>
+        <ul>
+          <li><strong>23D (<code>current</code>):</strong> <code>pinch_xyz(3)</code>, <code>sin/cos(yaw)(2)</code>, <code>finger_qpos(12)</code>, <code>nut-pinch(3)</code>, <code>goal-nut(3)</code>.</li>
+          <li><strong>27D (<code>tracking</code>):</strong> 23D + <code>[pos_cmd - pinch(3), wrap(yaw_cmd - yaw)(1)]</code>.</li>
+          <li><strong>46D (<code>history</code>):</strong> <code>[prev_23D, cur_23D]</code> stacked outside env by <code>models.policy_input()</code>.</li>
+        </ul>
+      </div>
+      <div class="contract">
+        <h3>Actions &amp; Termination</h3>
+        <ul>
+          <li><strong>5D (<code>ee_delta</code>):</strong> <code>[dx, dy, dz, dyaw, grip]</code> in <code>[-1, 1]</code> (max 12 mm / 0.08 rad).</li>
+          <li><strong>16D (<code>ee_delta_fingers</code>):</strong> 4D arm delta + 12 absolute finger targets mapped to joint limits.</li>
+          <li><strong>Rewards:</strong> <code>-step_cost</code> every step + <code>+1.0</code> on 10-step hold success, <code>-1.0</code> on drop/off-table/sim_error.</li>
+        </ul>
+      </div>
+      <div class="contract">
+        <h3>Checkpoints &amp; Seeds</h3>
+        <ul>
+          <li><strong>Lightweight (<code>bc.pt</code>, <code>best.pt</code>):</strong> <code>actor</code>, dims, <code>variant</code>, <code>action_mode</code>, <code>step</code>, <code>config</code>, <code>metadata</code>.</li>
+          <li><strong>Resumable (<code>last.pt</code>):</strong> adds <code>critic</code>, <code>target</code>, optimizers, <code>method_state</code>, <code>buffer</code>, CPU/CUDA RNG.</li>
+          <li><strong>Disjoint seeds:</strong> Train <code>seed*1e6 + ep</code> · Val <code>500000..500099</code> · Test <code>950000..950299</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. WHERE DO I EDIT? -->
+  <section id="recipes">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">06 · Actionable Recipes</div>
+        <h2>Where Do I Edit If I Want To…?</h2>
+        <p class="sec-desc">Direct pointers for the most common team modifications.</p>
+      </div>
+    </div>
+    <div class="recipes">
+      <div class="recipe">
+        <div class="recipe-q">Change trust-region δ, step cost, UTD, or finger anchor weight</div>
+        <div class="recipe-where">configs/*.json  →  validated in config.py</div>
+        <div class="recipe-how">Add or edit a JSON recipe (no Python edits needed). Run with <code>python -B reproduce.py train &lt;recipe&gt; --seed 2</code>.</div>
+      </div>
+      <div class="recipe">
+        <div class="recipe-q">Replace the frozen BC anchor with an EMA / periodic anchor refresh</div>
+        <div class="recipe-where">agent.py :: AnchoredAgent.actor_update()</div>
+        <div class="recipe-how">Update <code>self.base</code> via Polyak averaging or checkpoint swap after validation improves; keep <code>in_mean</code>/<code>in_std</code> frozen.</div>
+      </div>
+      <div class="recipe">
+        <div class="recipe-q">Add domain randomization (latency / camera noise) during RL training</div>
+        <div class="recipe-where">training.py :: train()  +  evaluation.py :: make_environment()</div>
+        <div class="recipe-how">Reuse the friction/mass scaling pattern from <code>make_environment()</code> and the action delay queue from <code>evaluate_actor()</code> inside the training rollout loop.</div>
+      </div>
+      <div class="recipe">
+        <div class="recipe-q">Add a new observation feature (e.g., tactile contact or wrist force)</div>
+        <div class="recipe-where">nut_env.py :: _obs()  →  config.py :: state_dim  →  models.py :: history_frames()</div>
+        <div class="recipe-how">Append the signal in <code>_obs()</code>, register the new <code>observation_mode</code> and width in <code>TrainConfig.state_dim</code>, then re-collect demos &amp; retrain BC.</div>
+      </div>
+      <div class="recipe">
+        <div class="recipe-q">Modify nut geometry, fingertip pad friction, or PD servo gains</div>
+        <div class="recipe-where">simulation/scene.py :: constants, _add_servos(), _add_pads()</div>
+        <div class="recipe-how">All table, nut mass/STL, pad size/friction, and 1 kHz actuator gains live at the top of <code>scene.py</code>; vendor XML remains untouched.</div>
+      </div>
+      <div class="recipe">
+        <div class="recipe-q">Plug in a new off-policy RL baseline</div>
+        <div class="recipe-where">Subclass AnchoredAgent (like sac.py)  →  wire in config.py + training.py</div>
+        <div class="recipe-how">Implement <code>critic_update()</code>, <code>actor_update()</code>, <code>extra_state()</code>, and <code>restore()</code>; everything else (replay, eval, resume, logging) works automatically.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SEARCHABLE FUNCTION REFERENCE -->
+  <section id="reference">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">07 · Complete Reference</div>
+        <h2>Searchable 15-Module Function Index</h2>
+        <p class="sec-desc">Search by function name, concept, line number, or keyword (try <code>baddbmm</code>, <code>beta</code>, <code>ik</code>, <code>pad</code>, <code>timeout</code>, <code>sha</code>).</p>
+      </div>
+    </div>
+
+    <div class="ref-controls">
+      <input id="searchInput" class="search-box" type="search" placeholder="Search functions, classes, hyperparameters, or concepts...">
+      <button class="cat-btn active" data-cat="all">All (15)</button>
+      <button class="cat-btn" data-cat="entry">Entry &amp; Config</button>
+      <button class="cat-btn" data-cat="sim">MuJoCo Sim</button>
+      <button class="cat-btn" data-cat="bc">Demos &amp; BC</button>
+      <button class="cat-btn" data-cat="rl">RL Core</button>
+      <button class="cat-btn" data-cat="eval">Eval &amp; Video</button>
+      <button class="cat-btn" data-cat="infra">Infra</button>
+    </div>
+    <div class="ref-count" id="refCount"></div>
+    <div class="mod-list" id="modList"></div>
+  </section>
+
+  <footer>
+    <span>Repository: <code>adamu-nut-reproduction-clean</code> · 15 Python modules (~2,700 lines)</span>
+    <span>Self-contained offline HTML guide · Zero external dependencies</span>
+  </footer>
+</div>
+
+<script>
+const MODULES = [
+  {
+    id: "reproduce", path: "reproduce.py", short: "reproduce.py", layer: "entry", cat: "entry",
+    lines: 304, role: "CLI entry point & smoke suite",
+    summary: "Sets single-thread BLAS env vars, defaults MUJOCO_GL=egl, disables .pyc bytecode, and routes all 7 CLI subcommands.",
+    fns: [
+      { sig: "BC_RECIPES (dict)", loc: "L17", desc: "Maps BC recipe names (fixed100, fixed50, fixed25, fingers_tracking, fingers_two_states) to (config_name, history_frames)." },
+      { sig: "run_smoke(device)", loc: "L26", desc: "End-to-end smoke test in a temp dir: checks dataset shapes, rolls out 8 saved BC/RL/SAC checkpoints (2 eps each), and runs 20-step BC + 60-step anchored/SAC/RLPD training." },
+      { sig: "main()", loc: "L127", desc: "Parses CLI arguments for list, smoke, collect, bc, train, evaluate, and record; loads JSON recipe, merges overrides, and dispatches." }
+    ]
+  },
+  {
+    id: "config", path: "adamu_local/learning/config.py", short: "config.py", layer: "entry", cat: "entry",
+    lines: 172, role: "Recipe schema & fail-fast validation",
+    summary: "Single source of truth for all environment, anchored RL, and SAC/RLPD hyperparameters, with strict pre-flight validation.",
+    fns: [
+      { sig: "class TrainConfig", loc: "L13", desc: "Dataclass holding asset paths, observation/action modes, gamma, step_cost, UTD, critic ensemble, anchor delta/beta, and SAC entropy fields." },
+      { sig: "TrainConfig.state_dim (property)", loc: "L64", desc: "Returns 27 when observation_mode == 'tracking', otherwise 23." },
+      { sig: "TrainConfig.validate(require_bc=True)", loc: "L67", desc: "Verifies finiteness, integer types, gamma/tau ranges, mode compatibility, and asset/BC file existence before creating any run folder." },
+      { sig: "TrainConfig.from_json(path, overrides, require_bc)", loc: "L153", desc: "Loads JSON recipe, merges CLI overrides, rejects unknown keys, resolves relative paths against repo ROOT, and validates." },
+      { sig: "TrainConfig.as_dict()", loc: "L171", desc: "Returns plain dict copy for JSON metadata logging." }
+    ]
+  },
+  {
+    id: "runtime", path: "adamu_local/learning/runtime.py", short: "runtime.py", layer: "entry", cat: "infra",
+    lines: 90, role: "Atomic I/O, RNG & CSV logging",
+    summary: "Reproducibility primitives: fail-fast device selection, SHA-256 digests, crash-safe atomic writes, RNG state capture, and schema-checked CSV logs.",
+    fns: [
+      { sig: "resolve_device(requested)", loc: "L12", desc: "Resolves 'auto' to CUDA if available else CPU; fails fast if explicit 'cuda' is unavailable." },
+      { sig: "file_digest(path)", loc: "L29", desc: "Streams SHA-256 hash of a checkpoint or dataset file for provenance tracking." },
+      { sig: "write_json() / save_checkpoint()", loc: "L35–L42", desc: "Atomic write-to-.tmp + os.replace() so interrupted jobs never leave half-written files." },
+      { sig: "rng_state() / restore_rng()", loc: "L49–L57", desc: "Captures and restores CPU and CUDA PyTorch RNG states for deterministic resume." },
+      { sig: "class CsvLog", loc: "L67", desc: "Row-flushing CSV logger that validates header schema compatibility when appending." }
+    ]
+  },
+  {
+    id: "demonstrations", path: "adamu_local/learning/demonstrations.py", short: "demonstrations.py", layer: "orch", cat: "bc",
+    lines: 83, role: "Deterministic .npz dataset generator",
+    summary: "Replays exact recorded task and noise seeds through the 8-phase scripted expert to regenerate fixed100.npz or fingers300.npz.",
+    fns: [
+      { sig: "collect_demonstrations(dataset, output)", loc: "L15", desc: "Runs first 100 or 300 seeds from data/tasks.json via Expert + rollout(), verifies <= 5 mm error, converts finger targets to 16D actions, saves .npz, and verifies exact equality against reference data." }
+    ]
+  },
+  {
+    id: "imitation", path: "adamu_local/learning/imitation.py", short: "imitation.py", layer: "orch", cat: "bc",
+    lines: 175, role: "Behavioral cloning trainer",
+    summary: "Loads filtered demonstrations, fits input normalization once, trains TanhGaussianActor with cosine Adam, and evaluates validation resets.",
+    fns: [
+      { sig: "load_demonstrations(path, count, ...)", loc: "L17", desc: "Selects first count successful episodes with final_distance <= 5 mm, builds episode-safe previous frames, returns (inputs, actions, num_demos)." },
+      { sig: "train_bc(config, dataset, output, ...)", loc: "L54", desc: "Initializes TanhGaussianActor + normalizer, optimizes MSE (plain for 5D, 50/50 arm/hand split for 16D) with CosineAnnealingLR, saves bc.pt, and evaluates." }
+    ]
+  },
+  {
+    id: "training", path: "adamu_local/learning/training.py", short: "training.py", layer: "orch", cat: "rl",
+    lines: 403, role: "100k-step RL training loop",
+    summary: "Drives full online RL training for both BC-anchored RL and Balanced SAC/RLPD, handling warmup, UTD bursts, validation, checkpoints, and exact resume.",
+    fns: [
+      { sig: "TRAIN_FIELDS / OUTCOMES", loc: "L26–L59", desc: "Fixed CSV column schemas for train.csv and eval.csv." },
+      { sig: "checkpoint_payload(..., full=True)", loc: "L62", desc: "Builds lightweight evaluation checkpoints (best.pt, step_*.pt) or full resumable state (last.pt with critics, optimizers, buffer, RNG)." },
+      { sig: "check_resume(checkpoint, config, bc_digest)", loc: "L97", desc: "Prevents accidental resume across mismatched configs, BC hashes, or trust-region deltas." },
+      { sig: "train(config, run_dir, resume=None)", loc: "L120", desc: "Outer 100k-step loop: seeds, optional resume, step-0 eval, online episode rollouts, UTD critic bursts (online-only or 50/50 demo), periodic actor updates after actor_start, validation, and atomic checkpointing." }
+    ]
+  },
+  {
+    id: "evaluation", path: "adamu_local/learning/evaluation.py", short: "evaluation.py", layer: "orch", cat: "eval",
+    lines: 180, role: "Held-out eval & stress perturbations",
+    summary: "Runs deterministic policy rollouts on fixed test seeds with optional observation noise, action latency, friction scaling, and mass scaling.",
+    fns: [
+      { sig: "make_environment(config, friction_scale, mass_scale)", loc: "L18", desc: "Instantiates AdamUNutPickPlace and optionally scales nut/pad friction and nut mass/inertia via mj_setConst." },
+      { sig: "evaluate_actor(env, actor, ..., obs_noise, latency)", loc: "L47", desc: "Runs deterministic ActorRunner over fixed seeds with optional Gaussian obs noise and FIFO action delay queue; logs per-episode outcomes.jsonl." },
+      { sig: "load_actor(checkpoint_path, config)", loc: "L112", desc: "Loads .pt weights, asserts variant and action_mode match, returns (TanhGaussianActor, checkpoint_dict)." },
+      { sig: "evaluate_checkpoint(...)", loc: "L123", desc: "CLI wrapper recording metadata.json (including SHA-256 digest and perturbation settings) + outcomes.jsonl." }
+    ]
+  },
+  {
+    id: "video", path: "adamu_local/learning/video.py", short: "video.py", layer: "orch", cat: "eval",
+    lines: 175, role: "Offscreen dual-camera MP4 recorder",
+    summary: "Renders front, side, or dual-view MuJoCo frames with Pillow HUD banners and pipes raw RGB24 streams directly into ffmpeg (H.264).",
+    fns: [
+      { sig: "_load_font(size)", loc: "L19", desc: "Loads DejaVu/Liberation Sans Bold with safe fallback to Pillow's built-in font on non-Linux OSes." },
+      { sig: "_annotate(frame, title, subtitle, status)", loc: "L29", desc: "Draws 38 px dark header strip with policy name, seed/step/distance, and green/red terminal outcome pill." },
+      { sig: "record_checkpoint(...)", loc: "L54", desc: "Spawns ffmpeg (libx264, 25 fps), renders frames with mujoco.Renderer, holds final frame 0.7 s, and returns outcome dicts." }
+    ]
+  },
+  {
+    id: "models", path: "adamu_local/learning/models.py", short: "models.py", layer: "rl", cat: "bc",
+    lines: 138, role: "Actor, vectorized 10-critic ensemble & runner",
+    summary: "Defines TanhGaussianActor (with checkpointed input normalizer), batched baddbmm EnsembleCritic, history stacking, and deterministic ActorRunner.",
+    fns: [
+      { sig: "class TanhGaussianActor", loc: "L15", desc: "3x256 ReLU MLP outputting (mean, log_std) with frozen in_mean/in_std buffers clipped to [-5, 5]; supports mean_action() and stable tanh-squashed sample()." },
+      { sig: "policy_input(prev_state, state, goal, frames)", loc: "L60", desc: "Returns 1-frame state or 2-frame concatenated [prev_state, state] as float32." },
+      { sig: "history_frames(in_dim, state_dim)", loc: "L70", desc: "Infers 1 vs 2 stacked frames from actor input width and rejects mismatched dimensions." },
+      { sig: "class ActorRunner", loc: "L78", desc: "Stateful deterministic inference wrapper tracking prev_state across episode ticks for eval and video." },
+      { sig: "class EnsembleCritic", loc: "L102", desc: "Vectorized ensemble of 10 independent (256, 256) LayerNorm-ReLU Q-networks evaluated in parallel via batched torch.baddbmm." }
+    ]
+  },
+  {
+    id: "replay", path: "adamu_local/learning/replay.py", short: "replay.py", layer: "rl", cat: "rl",
+    lines: 118, role: "Episode-contiguous timeout-safe replay",
+    summary: "Stores transitions contiguously by episode, separating true termination (done) from timeout truncation (episode_end) for unbiased TD bootstrapping.",
+    fns: [
+      { sig: "class EpisodeBuffer", loc: "L9", desc: "Pre-allocated NumPy circular/contiguous buffer with termination_schema == 2." },
+      { sig: "add_episode(state, next_state, ..., done, episode_end)", loc: "L26", desc: "Validates mask consistency, constructs episode-safe prev_state, and appends all steps contiguously." },
+      { sig: "sample(n, n_step, gamma, rng)", loc: "L61", desc: "Computes n-step discounted return without crossing episode_end and sets boot_discount = gamma^k * (1 - done[last])." },
+      { sig: "state_dict() / load_state_dict()", loc: "L89–L104", desc: "Serializes/restores only populated buffer rows with schema verification." }
+    ]
+  },
+  {
+    id: "agent", path: "adamu_local/learning/agent.py", short: "agent.py", layer: "rl", cat: "rl",
+    lines: 152, role: "BC-anchored ensemble actor-critic (ours)",
+    summary: "Core algorithm: clipped REDQ 10-critic targets in [V_min, 1.0], finger-weighted online BC anchoring, and adaptive dual beta control.",
+    fns: [
+      { sig: "transition_reward(success, terminated, config)", loc: "L13", desc: "Returns -step_cost + (+1 if success else fail_value) * terminated; timeouts pay only -step_cost." },
+      { sig: "class AnchoredAgent", loc: "L20", desc: "Loads BC actor, freezes deepcopy as base prior, sets fixed exploration noise (arm + fingers), builds 10-critic ensemble and dual log_beta." },
+      { sig: "critic_update(batch, rng) / _fit_critic()", loc: "L58–L83", desc: "REDQ subset-2 target min clamped to [V_min, 1.0], summed per-critic MSE step, and Polyak target update (tau=0.005)." },
+      { sig: "anchor_gap(squared_error)", loc: "L104", desc: "Weighted squared distance from frozen BC, weighting 12 finger dims by finger_anchor_weight (4.0)." },
+      { sig: "actor_update(batch)", loc: "L111", desc: "Maximizes beta * mean_Q - anchor_gap on online replay states, then adapts log_beta += beta_lr * (1 - rms / delta) clipped to [-5, 10]." },
+      { sig: "restore(checkpoint)", loc: "L149", desc: "Restores actor, critics, target, optimizers, and log_beta for exact resume." }
+    ]
+  },
+  {
+    id: "sac", path: "adamu_local/learning/sac.py", short: "sac.py", layer: "rl", cat: "rl",
+    lines: 163, role: "Balanced SAC & RLPD baseline",
+    summary: "Subclass of AnchoredAgent implementing unanchored auto-entropy SAC with 50/50 demo-online replay (both BC-initialized and RLPD from scratch).",
+    fns: [
+      { sig: "load_demo_replay(config, frames, extra_capacity)", loc: "L14", desc: "Loads qualified episodes from fixed100.npz using actual executed_action and task rewards into an EpisodeBuffer for 50/50 batching." },
+      { sig: "class SACDemoAgent(AnchoredAgent)", loc: "L55", desc: "Supports policy_initialization='bc' (warm-started) or 'random' (Xavier init + copied normalizer for matched RLPD); adds learnable log_alpha." },
+      { sig: "critic_update(batch, rng)", loc: "L101", desc: "Standard entropy-regularized REDQ target: r + boot_discount * (min_2 Q_target - alpha * log_pi) without upper/lower return clamping." },
+      { sig: "actor_update(batch)", loc: "L113", desc: "Minimizes E[alpha * log_prob - mean_Q], tunes alpha toward target_entropy=-2.5, and logs diagnostic drift from base BC." },
+      { sig: "extra_state() / restore()", loc: "L149–L155", desc: "Persists log_alpha and alpha_opt cleanly in resumable checkpoints." }
+    ]
+  },
+  {
+    id: "scene", path: "adamu_local/learning/simulation/scene.py", short: "scene.py", layer: "sim", cat: "sim",
+    lines: 239, role: "Programmatic MjSpec MuJoCo builder",
+    summary: "Constructs the complete ADAM-U + table + 22 mm hex nut + compliant grip pad + 1 kHz PD servo scene in memory without modifying vendor XML.",
+    fns: [
+      { sig: "sample_task(rng, setup)", loc: "L82", desc: "Uniformly samples (nut_xy, nut_yaw, target_xy) inside precise_wide workspace bounds." },
+      { sig: "_add_task_objects(spec, nut_stl)", loc: "L92", desc: "Fixes torso base, sets elliptic friction cones (impratio=10), adds table, scales steel nut STL (mm to m, 25.4 g), target site, and cameras." },
+      { sig: "_add_servos(spec, finger_kp)", loc: "L138", desc: "Enables gravcomp=1.0, sets finger PD (kp=3.0, kv=0.2), converts 19 body torque motors to affine PD servos, selects implicitfast." },
+      { sig: "_tip_geoms() / _add_pads()", loc: "L168–L177", desc: "Measures thumb-index closest points in nominal pinch pose and mounts facing 9x9x1.6 mm high-friction (1.8) grip pads." },
+      { sig: "build_model(scene_xml, nut_stl, grasp, variant)", loc: "L226", desc: "Runs two-pass MjSpec compilation (measure pinch geometry -> mount pads -> compile final MjModel)." }
+    ]
+  },
+  {
+    id: "nut_env", path: "adamu_local/learning/simulation/nut_env.py", short: "nut_env.py", layer: "sim", cat: "sim",
+    lines: 419, role: "25 Hz Gymnasium task, IK & physics loop",
+    summary: "Full pick-and-place Gym environment: 4-iteration damped least-squares IK, finger synergy mapping, 23D/27D obs, contact/drop detection, and 10-step stability hold.",
+    fns: [
+      { sig: "class AdamUNutPickPlace(gym.Env)", loc: "L50", desc: "Initializes MjModel, indexes arm/finger/nut addresses, solves nominal start arm pose, measures nut_rest_z, defines obs/action spaces." },
+      { sig: "pinch_pos() / hand_yaw() / nut_tilt_deg() / hand_touches_nut()", loc: "L142–L163", desc: "Clean kinematic and MuJoCo contact queries for the wrist r_pinch site, nut pose, tilt angle, and hand-nut contact." },
+      { sig: "_finger_targets(grip) / fingers_to_action()", loc: "L171 / L259", desc: "Maps scalar pinch [-1, 1] or normalized 12D finger actions to and from physical finger joint angles." },
+      { sig: "_ik() / _start_configuration() / resolve()", loc: "L179–L268", desc: "7-DOF damped least-squares IK aligning pitch/roll vertically down; resolve() clips deltas (12 mm, 0.08 rad) inside workspace and runs 4 IK iterations from q_cmd." },
+      { sig: "_obs() / compute_reward()", loc: "L236 / L289", desc: "Builds 23D (current) or 27D (tracking) observation plus 5D goal vectors; reward=1.0 iff <=10 mm, <=15 deg tilt, and zero hand contact." },
+      { sig: "reset() / step(action)", loc: "L294 / L348", desc: "Rejection-samples IK-reachable start pose; step() applies 5D/16D targets, runs 40 substeps at 1 kHz, tracks lift/drop/off_table/stability hold (10 steps)." }
+    ]
+  },
+  {
+    id: "expert", path: "adamu_local/learning/simulation/expert.py", short: "expert.py", layer: "sim", cat: "sim",
+    lines: 153, role: "8-phase scripted demo expert",
+    summary: "Deterministic pick-and-place state machine aligning across hex nut flats with release-shift compensation and DAgger-style noisy rollout.",
+    fns: [
+      { sig: "flat_heading(env)", loc: "L26", desc: "Scans 60 angles to find the narrowest parallel-flat axis of the hexagonal nut for reliable pinch alignment." },
+      { sig: "class Expert (reset, act)", loc: "L39–L58", desc: "8-phase state machine: APPROACH -> DESCEND -> CLOSE -> LIFT -> CARRY -> LOWER -> OPEN -> RETREAT with 60-deg flat symmetry and release offset." },
+      { sig: "rollout(env, expert, task, seed, rng)", loc: "L124", desc: "Executes noisy exploration when >20 mm from targets while recording clean BC labels (action_ee_delta) AND actual executed_action." }
+    ]
+  }
+];
+
+const FLOWS = [
+  {
+    id: "all", label: "All Modules",
+    banner: "Showing all <strong>15 Python modules</strong> across 4 architectural layers. Pick a workflow tab to highlight its exact execution path, or click any box to inspect it.",
+    path: []
+  },
+  {
+    id: "train", label: "train (RL / SAC)",
+    banner: "<code>reproduce.py train &lt;recipe&gt; --seed 2</code> → validates config, loads <code>bc.pt</code>, runs 100k online steps with <code>AnchoredAgent</code> (or <code>SACDemoAgent</code>), validates every 5k, then runs 300-ep held-out test.",
+    path: ["reproduce", "config", "training", "models", "agent", "sac", "replay", "nut_env", "scene", "evaluation", "runtime"]
+  },
+  {
+    id: "bc", label: "bc (Imitation)",
+    banner: "<code>reproduce.py bc fixed100</code> → loads filtered <code>.npz</code> demos, freezes z-score normalizer, trains 3×256 <code>TanhGaussianActor</code> for 20k Adam steps, saves <code>bc.pt</code>, and validates.",
+    path: ["reproduce", "config", "imitation", "models", "evaluation", "nut_env", "scene", "runtime"]
+  },
+  {
+    id: "collect", label: "collect (Demos)",
+    banner: "<code>reproduce.py collect fixed100</code> → replays recorded task seeds through the 8-phase <code>Expert</code> with execution noise, saving clean BC labels + executed actions to <code>.npz</code>.",
+    path: ["reproduce", "config", "demonstrations", "evaluation", "expert", "nut_env", "scene", "runtime"]
+  },
+  {
+    id: "evaluate", label: "evaluate (Test / Stress)",
+    banner: "<code>reproduce.py evaluate fixed_delta002 --seed 2 [--latency 1 --mass 2.0]</code> → deterministic <code>ActorRunner</code> rollouts on seeds <code>950000..950299</code>, writing <code>metadata.json</code> + <code>outcomes.jsonl</code>.",
+    path: ["reproduce", "config", "evaluation", "models", "nut_env", "scene", "runtime"]
+  },
+  {
+    id: "record", label: "record (MP4 Video)",
+    banner: "<code>reproduce.py record fixed_delta002 --seed 2 --camera dual</code> → runs <code>ActorRunner</code>, renders front+side MuJoCo views, draws Pillow HUD banner, encodes H.264 via <code>ffmpeg</code>.",
+    path: ["reproduce", "config", "video", "evaluation", "models", "nut_env", "scene", "runtime"]
+  }
+];
+
+let activeFlow = "train";
+let selectedId = "agent";
+let activeCat = "all";
+let searchTerm = "";
+
+const byId = Object.fromEntries(MODULES.map(m => [m.id, m]));
+
+function renderArchitecture() {
+  const tabs = document.getElementById("flowTabs");
+  tabs.innerHTML = FLOWS.map(f =>
+    `<button class="flow-btn ${f.id === activeFlow ? 'active' : ''}" onclick="setFlow('${f.id}')">${f.label}</button>`
+  ).join("");
+
+  const flow = FLOWS.find(f => f.id === activeFlow);
+  document.getElementById("flowBanner").innerHTML = flow.banner;
+
+  ["entry", "orch", "rl", "sim"].forEach(layer => {
+    const container = document.getElementById("layer-" + layer);
+    const mods = MODULES.filter(m => m.layer === layer);
+    container.innerHTML = mods.map(m => {
+      const idx = flow.path.indexOf(m.id);
+      const isLit = flow.path.length === 0 || idx !== -1;
+      const cls = [
+        "node",
+        flow.path.length > 0 && !isLit ? "dimmed" : "",
+        flow.path.length > 0 && isLit ? "lit" : "",
+        m.id === selectedId ? "selected" : ""
+      ].join(" ");
+      const badge = idx !== -1 ? `<span class="step-badge">${idx + 1}</span>` : "";
+      return `<div class="${cls}" onclick="selectModule('${m.id}')">
+        ${badge}
+        <div class="node-name">${m.short}</div>
+        <div class="node-role">${m.role}</div>
+        <div class="node-lines">${m.lines} lines · ${m.fns.length} items</div>
+      </div>`;
+    }).join("");
+  });
+
+  renderInspector();
+}
+
+function renderInspector() {
+  const m = byId[selectedId];
+  const el = document.getElementById("inspector");
+  el.innerHTML = `
+    <div class="insp-file">${m.path}</div>
+    <div class="insp-meta">${m.lines} lines  ·  ${m.fns.length} key classes/functions</div>
+    <p class="insp-summary">${m.summary}</p>
+    ${m.fns.map(fn => `
+      <div class="insp-fn">
+        <div><span class="insp-sig">${fn.sig}</span><span class="insp-line">${fn.loc}</span></div>
+        <div class="insp-desc">${fn.desc}</div>
+      </div>
+    `).join("")}
+  `;
+}
+
+function setFlow(id) {
+  activeFlow = id;
+  const flow = FLOWS.find(f => f.id === id);
+  if (flow.path.length && !flow.path.includes(selectedId)) {
+    selectedId = flow.path[2] || flow.path[0];
+  }
+  renderArchitecture();
+}
+
+function selectModule(id) {
+  selectedId = id;
+  renderArchitecture();
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replace(new RegExp(`(${esc})`, "gi"), "<mark>$1</mark>");
+}
+
+function renderReference() {
+  const q = searchTerm.trim().toLowerCase();
+  const list = document.getElementById("modList");
+  let shownMods = 0;
+  let shownFns = 0;
+  const html = [];
+
+  MODULES.forEach(m => {
+    if (activeCat !== "all" && m.cat !== activeCat) return;
+    const modMatches = !q || m.path.toLowerCase().includes(q) || m.role.toLowerCase().includes(q) || m.summary.toLowerCase().includes(q);
+    const matchingFns = m.fns.filter(fn =>
+      !q || fn.sig.toLowerCase().includes(q) || fn.desc.toLowerCase().includes(q) || fn.loc.toLowerCase().includes(q)
+    );
+    if (!modMatches && matchingFns.length === 0) return;
+    const fnsToShow = (!q || modMatches && matchingFns.length === 0) ? m.fns : matchingFns;
+    shownMods++;
+    shownFns += fnsToShow.length;
+
+    html.push(`
+      <div class="mod-card">
+        <div class="mod-head" onclick="toggleCard(this)">
+          <div class="mod-title">
+            <span class="mod-path">${highlight(m.path, q)}</span>
+            <span class="mod-role">${highlight(m.role, q)}</span>
+          </div>
+          <span class="mod-meta">${m.lines} lines · ${fnsToShow.length} items</span>
+        </div>
+        <div class="mod-body">
+          ${fnsToShow.map(fn => `
+            <div class="fn-row">
+              <div>
+                <span class="fn-sig">${highlight(fn.sig, q)}</span>
+                <span class="fn-loc">${fn.loc}</span>
+              </div>
+              <div class="fn-desc">${highlight(fn.desc, q)}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `);
+  });
+
+  document.getElementById("refCount").textContent =
+    `Showing ${shownMods} module(s) and ${shownFns} class/function entries` + (q ? ` matching "${searchTerm.trim()}"` : "");
+  list.innerHTML = html.join("") || `<div class="gotcha"><p>No matching modules or functions for "${searchTerm}".</p></div>`;
+}
+
+function toggleCard(head) {
+  const body = head.nextElementSibling;
+  body.style.display = body.style.display === "none" ? "block" : "none";
+}
+
+function jumpToCategory(cat) {
+  activeCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+  renderReference();
+  document.getElementById("reference").scrollIntoView({ behavior: "smooth" });
+}
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  renderReference();
+});
+
+document.querySelectorAll(".cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderReference();
+  });
+});
+
+renderArchitecture();
+renderReference();
+</script>
+</body>
+</html>

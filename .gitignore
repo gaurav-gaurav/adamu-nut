@@ -7,3 +7,4 @@ runs/
 MUJOCO_LOG.TXT
 docs/*
 !docs/adamu_technical_report.pdf
+!docs/adamu_codebase_guide.html

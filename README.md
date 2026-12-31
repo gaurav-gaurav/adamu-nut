@@ -173,7 +173,7 @@ Pass `--device cuda` (or omit `--device` to use `auto`) on a GPU machine for fas
 ├── checkpoints/
 │   ├── bc/                       # 5 BC checkpoints
 │   └── rl/                       # Best checkpoints (seeds 2–4) for anchored RL & SAC/RLPD baselines
-├── docs/                         # Technical report (adamu_technical_report.pdf)
+├── docs/                         # Technical report (PDF) and interactive HTML codebase guide
 └── videos/                       # Dual-view MP4 rollouts for each policy interface (BC and RL)
 ```
 
